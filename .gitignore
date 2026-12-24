@@ -1,0 +1,10 @@
+.DS_Store
+*.tmp
+node_modules/
+items/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.heif
