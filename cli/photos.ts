@@ -15,15 +15,15 @@
 import { existsSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-import { closeTab, openTab, sleep, waitFor, type Cdp } from './cdp.ts';
+import { BLOCKED_HINT, closeTab, openTab, sleep, waitFor, type Cdp } from './cdp.ts';
 import { photoIdsFromLiIds, planReplace } from './photo-plan.ts';
 import { stripPhotos } from './strip.ts';
 
 const editUrl = (item: string) => `https://www.okidoki.ee/ru/my/items/edit/?item=${item}`;
 
-function die(msg: string): never {
+function die(msg: string, code = 1): never {
   console.error(`okidoki photos: ${msg}`);
-  process.exit(1);
+  process.exit(code);
 }
 
 async function openEdit(item: string): Promise<{ cdp: Cdp; targetId: string }> {
@@ -32,6 +32,7 @@ async function openEdit(item: string): Promise<{ cdp: Cdp; targetId: string }> {
     () =>
       tab.cdp.eval<string>(`(() => {
         if (document.readyState !== 'complete') return '';
+        if (/Attention Required/i.test(document.title)) return 'blocked';
         if (/challenges\\.cloudflare|Один момент|Just a moment/i.test(document.title + document.body.innerHTML.slice(0, 3000))
             && !document.querySelector('li.uploaded-photo, input[type=file]')) return 'cloudflare';
         if (location.pathname.includes('/login')) return 'login';
@@ -40,12 +41,13 @@ async function openEdit(item: string): Promise<{ cdp: Cdp; targetId: string }> {
       })()`),
     'the edit page',
   );
+  if (state === 'blocked') die(BLOCKED_HINT, 2);
   if (state !== 'ok') {
     const hint =
       state === 'cloudflare'
         ? 'Cloudflare check is showing — push the check box in the browser tab, then run again.'
         : 'not logged in — sign in to okidoki in the browser tab, then run again.';
-    die(hint + ' The tab stays open.');
+    die(hint + ' The tab stays open.', 2);
   }
   return tab;
 }

@@ -8,6 +8,7 @@ test('page kind comes from the title', () => {
   assert.equal(classifyPage('Minu kuulutused – okidoki'), 'items');
   assert.equal(classifyPage('Один момент…'), 'cloudflare');
   assert.equal(classifyPage('Just a moment...'), 'cloudflare');
+  assert.equal(classifyPage('Attention Required! | Cloudflare'), 'blocked');
   assert.equal(classifyPage('Страница не найдена – okidoki'), 'other');
 });
 

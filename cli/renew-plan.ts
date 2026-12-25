@@ -1,10 +1,11 @@
 // Pure parts of `renew.ts`: page recognition, target choice, days-left parsing.
 
-export type PageKind = 'items' | 'cloudflare' | 'other';
+export type PageKind = 'items' | 'cloudflare' | 'blocked' | 'other';
 
 /** What the cabinet tab is showing, judged by its title (RU and ET UI). */
 export function classifyPage(title: string): PageKind {
   if (/Мои объявления|Minu kuulutused/i.test(title)) return 'items';
+  if (/Attention Required/i.test(title)) return 'blocked';
   if (/Один момент|Just a moment|Hetkeks/i.test(title)) return 'cloudflare';
   return 'other';
 }

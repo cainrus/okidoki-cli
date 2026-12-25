@@ -14,7 +14,7 @@
 // Exit codes: 0 done, 1 error, 2 the person is needed (browser down, Cloudflare,
 // not logged in), 3 stopped before something possibly paid.
 
-import { closeTab, openTab, sleep, waitFor, type Cdp } from './cdp.ts';
+import { BLOCKED_HINT, closeTab, openTab, sleep, waitFor, type Cdp } from './cdp.ts';
 import { classifyPage, daysLeft, pickTargets } from './renew-plan.ts';
 
 const ITEMS_URL = 'https://www.okidoki.ee/ru/my/items/?pp=200';
@@ -64,6 +64,7 @@ async function loadItems(cdp: Cdp, url = ITEMS_URL): Promise<void> {
   await waitFor(() => cdp.eval<boolean>(`document.readyState === 'complete'`), 'the items page to load');
   await sleep(1000);
   const kind = classifyPage(await cdp.eval<string>('document.title'));
+  if (kind === 'blocked') die(BLOCKED_HINT, 2);
   if (kind === 'cloudflare') die('Cloudflare check is on screen: the person ticks it in the visible Chrome, then rerun', 2);
   if (kind !== 'items') die(`not the items page (${await cdp.eval<string>('document.title')}): log in in the visible Chrome, then rerun`, 2);
 }

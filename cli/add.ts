@@ -24,7 +24,7 @@ import { readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
 import { toHtml, validate, type Listing } from './add-plan.ts';
-import { closeTab, openTab, sleep, waitFor, type Cdp } from './cdp.ts';
+import { BLOCKED_HINT, closeTab, openTab, sleep, waitFor, type Cdp } from './cdp.ts';
 import { stripPhotos } from './strip.ts';
 
 function die(msg: string, code = 1): never {
@@ -49,12 +49,14 @@ async function gate(cdp: Cdp, ready: string, what: string): Promise<void> {
     () =>
       cdp.eval<string>(`(() => {
         if (document.readyState !== 'complete') return '';
+        if (/Attention Required/i.test(document.title)) return 'blocked';
         if (/Just a moment|Один момент|challenges\\.cloudflare/i.test(document.title + document.body.innerHTML.slice(0, 3000)) && !document.querySelector(${JSON.stringify(ready)})) return 'cloudflare';
         if (location.pathname.includes('/login')) return 'login';
         return document.querySelector(${JSON.stringify(ready)}) ? 'ok' : '';
       })()`),
     what,
   );
+  if (state === 'blocked') die(BLOCKED_HINT, 2);
   if (state === 'cloudflare') die('Cloudflare check is showing — push the box in the browser tab, run again.', 2);
   if (state === 'login') die('not logged in — sign in to okidoki in the browser tab, run again.', 2);
 }

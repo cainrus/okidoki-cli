@@ -5,6 +5,7 @@
   "type": "module",
   "engines": { "node": ">=22.18" },
   "scripts": {
+    "setup": "node cli/install.ts",
     "chrome": "node cli/chrome.ts",
     "test": "node --test \"cli/*.test.ts\""
   }

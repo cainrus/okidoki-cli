@@ -96,6 +96,10 @@ export async function closeTab(targetId: string, port = DEFAULT_PORT): Promise<v
   await fetch(`http://127.0.0.1:${port}/json/close/${targetId}`).catch(() => undefined);
 }
 
+/** Cloudflare refused access: there is no box to tick, so the caller must stop, not wait or retry. */
+export const BLOCKED_HINT =
+  'Cloudflare has blocked this browser ("you have been blocked"). Do not retry: open okidoki.ee in your everyday browser; if it is blocked there too, write to okidoki support.';
+
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Poll `check` until it returns a truthy value or the timeout runs out. */
